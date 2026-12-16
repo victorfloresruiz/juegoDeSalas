@@ -35,9 +35,8 @@ export function Recuperar(){
         }
 
    
-        const actualizados = usuarios.map(u =>
-            u.correo === correo ? { ...u, password: formulario.password } : u
-        )
+        const actualizados = usuarios.map(u => u.correo === correo ? { ...u, password: formulario.password } : u)
+        
         localStorage.setItem("usuarios", JSON.stringify(actualizados))
 
         navigate("/login")

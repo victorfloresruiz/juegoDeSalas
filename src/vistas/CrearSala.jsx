@@ -1,6 +1,62 @@
-import { Link } from "react-router-dom"
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
+
+const juegos = [
+    { nombre: "Fútbol", emoji: "⚽" },
+    { nombre: "Básquet", emoji: "🏀" },
+    { nombre: "Trivia", emoji: "🧠" },
+    { nombre: "Enigmas", emoji: "🧩" },
+]
+
 
 export function CrearSala(){
+    const navigate = useNavigate()
+    const [formulario, setFormulario] = useState({ nombre: "", privacidad: "publica", password: "", max: "8", juego: "Fútbol" })
+    const [error, setError] = useState("")
+
+
+    function canviar(e){
+        const { name, value } = e.target
+        setFormulario(anterior => ({ ...anterior, [name]: value }))
+    }
+
+    
+    function enviar(e){
+        e.preventDefault()
+        const nombre = formulario.nombre.trim()
+        const privada = formulario.privacidad === "privada"
+
+        if (!nombre){
+            setError("Escribe un nombre para la sala.")
+            return
+        }
+
+        if (privada && !formulario.password){
+            setError("Las salas privadas necesitan contraseña.")
+            return
+        }
+
+        const salas = JSON.parse(localStorage.getItem("salas")) ?? []
+        const juego = juegos.find(j => j.nombre === formulario.juego)
+
+        const nuevaSala = {
+            id: crypto.randomUUID(),
+            nombre,
+            jugadores: 1,
+            max: Number(formulario.max),
+            emoji: juego.emoji,
+            juego: juego.nombre,
+            mia: true,
+            privada,
+            password: privada ? formulario.password : "",
+        }
+
+        localStorage.setItem("salas", JSON.stringify([...salas, nuevaSala]))
+
+        
+        navigate("/inicio")
+    }
+
     return(
         <div id="crear-sala" className="relative isolate flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -45,44 +101,47 @@ export function CrearSala(){
               <Link to="/inicio" className="inline-flex items-center gap-2 text-sm text-slate-500 transition hover:text-slate-900">← Volver al inicio</Link>
               <h1 className="mt-6 text-4xl font-black tracking-tight sm:text-5xl">Crear <span className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">sala</span></h1>
               <p className="mt-2 text-slate-500">Configura tu sala e invita a tus amigos.</p>
-              <form className="group mt-10 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+              <form onSubmit={enviar} noValidate className="group mt-10 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
                 <section className="rounded-3xl border border-slate-200 bg-white p-6 backdrop-blur space-y-6">
                   <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Configuración</h2>
                   <div>
                     <label htmlFor="nombre" className="mb-1.5 block text-sm font-medium text-slate-700">Nombre de la sala</label>
-                    <input id="nombre" type="text" placeholder="Ej. Noche de trivia" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
+                    <input id="nombre" name="nombre" value={formulario.nombre} onChange={canviar} type="text" placeholder="Ej. Noche de trivia" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
                   </div>
                   <div>
                     <span className="mb-1.5 block text-sm font-medium text-slate-700">Privacidad</span>
                     <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5">
                       <label className="cursor-pointer">
-                        <input type="radio" name="privacidad" className="peer sr-only" defaultChecked />
+                        <input type="radio" name="privacidad" value="publica" checked={formulario.privacidad === "publica"} onChange={canviar} className="peer sr-only" />
                         <span className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-slate-500 transition peer-checked:bg-violet-600 peer-checked:text-white">🌍 Pública</span>
                       </label>
                       <label className="cursor-pointer">
-                        <input id="privada" type="radio" name="privacidad" className="peer sr-only" />
+                        <input id="privada" type="radio" name="privacidad" value="privada" checked={formulario.privacidad === "privada"} onChange={canviar} className="peer sr-only" />
                         <span className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-slate-500 transition peer-checked:bg-violet-600 peer-checked:text-white">🔒 Privada</span>
                       </label>
                     </div>
                   </div>
                   <div className="pointer-events-none opacity-40 transition group-has-[#privada:checked]:pointer-events-auto group-has-[#privada:checked]:opacity-100">
                     <label htmlFor="pass" className="mb-1.5 block text-sm font-medium text-slate-700">Contraseña <span className="text-slate-400">(solo salas privadas)</span></label>
-                    <input id="pass" type="password" placeholder="••••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
+                    <input id="pass" name="password" value={formulario.password} onChange={canviar} type="password" placeholder="••••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="max" className="mb-1.5 block text-sm font-medium text-slate-700">Jugadores máx.</label>
-                      <select id="max" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" defaultValue="8">
-                        <option className="bg-white">4</option><option className="bg-white">8</option><option className="bg-white">12</option>
+                      <select id="max" name="max" value={formulario.max} onChange={canviar} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100">
+                        <option className="bg-white" value="4">4</option><option className="bg-white" value="8">8</option><option className="bg-white" value="12">12</option>
                       </select>
                     </div>
                     <div>
                       <label htmlFor="juego" className="mb-1.5 block text-sm font-medium text-slate-700">Juego</label>
-                      <select id="juego" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100">
-                        <option className="bg-white">⚽ Fútbol</option><option className="bg-white">🏀 Básquet</option><option className="bg-white">🧠 Trivia</option><option className="bg-white">🧩 Enigmas</option>
+                      <select id="juego" name="juego" value={formulario.juego} onChange={canviar} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100">
+                        {juegos.map(juego => (
+                          <option key={juego.nombre} className="bg-white" value={juego.nombre}>{juego.emoji} {juego.nombre}</option>
+                        ))}
                       </select>
                     </div>
                   </div>
+                  {error && <p role="alert" className="text-sm font-medium text-rose-600">{error}</p>}
                 </section>
                 <section className="rounded-3xl border border-slate-200 bg-white p-6 backdrop-blur">
                   <div className="flex items-center justify-between">
