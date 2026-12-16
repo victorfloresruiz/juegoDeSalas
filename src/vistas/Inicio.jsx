@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 
-
 const salasIniciales = [
     { id: "FT10", nombre: "Fútbol de los jueves", jugadores: 6, emoji: "⚽", juego: "Fútbol", mia: true },
     { id: "BSK3", nombre: "Básquet 3x3", jugadores: 3, emoji: "🏀", juego: "Básquet", mia: true },
@@ -16,21 +15,14 @@ const salasIniciales = [
 ]
 
 export function Inicio(){
-
-
     const [salas] = useState(() => JSON.parse(localStorage.getItem("salas")) ?? salasIniciales)
-
 
     useEffect(() => {
         localStorage.setItem("salas", JSON.stringify(salas))
     }, [salas])
 
-
-
     const misSalas = salas.filter(sala => sala.mia)
     const publicas = salas.filter(sala => !sala.mia)
-
-
 
     return(
         <div id="inicio" className="relative isolate flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
@@ -102,33 +94,7 @@ export function Inicio(){
                     </div>
                   </aside>
                 </div>
-                <section className="mx-auto mt-10 max-w-2xl text-center lg:-mt-24">
-                  <div className="group mx-auto mt-8 flex w-fit flex-col items-center">
-                    <div className="relative h-32 w-36 transition duration-300 group-hover:-translate-y-2">
-                      <div className="absolute left-1/2 -top-5 h-6 w-1 -translate-x-1/2 rounded-full bg-violet-300"></div>
-                      <div className="absolute left-1/2 -top-8 h-4 w-4 -translate-x-1/2 rounded-full bg-amber-300 shadow-lg shadow-amber-300/60"></div>
-                      <div className="absolute inset-0 rounded-[48%_48%_42%_42%] bg-gradient-to-br from-violet-400 via-violet-500 to-fuchsia-500 shadow-2xl shadow-fuchsia-500/40 ring-4 ring-white/10"></div>
-                      <div className="absolute left-5 top-4 h-5 w-8 -rotate-12 rounded-full bg-white/25"></div>
-                      <div className="absolute inset-x-0 top-9 flex justify-center gap-4">
-                        <div className="grid h-11 w-9 place-items-center rounded-full bg-white">
-                          <div className="relative h-5 w-5 translate-y-1 rounded-full bg-slate-900">
-                            <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-white"></span>
-                          </div>
-                        </div>
-                        <div className="grid h-11 w-9 place-items-center rounded-full bg-white">
-                          <div className="relative h-5 w-5 translate-y-1 rounded-full bg-slate-900">
-                            <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-white"></span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="absolute left-4 top-[4.75rem] h-2.5 w-5 rounded-full bg-pink-300/70"></div>
-                      <div className="absolute right-4 top-[4.75rem] h-2.5 w-5 rounded-full bg-pink-300/70"></div>
-                      <div className="absolute left-1/2 top-[5.1rem] h-2.5 w-6 -translate-x-1/2 rounded-b-full bg-slate-900 transition-all duration-300 group-hover:h-4 group-hover:w-8"></div>
-                      <div className="absolute -left-3 top-16 h-8 w-4 rotate-[25deg] rounded-full bg-violet-500 transition duration-300 group-hover:-rotate-[35deg] group-hover:-translate-y-3"></div>
-                      <div className="absolute -right-3 top-16 h-8 w-4 -rotate-[25deg] rounded-full bg-fuchsia-500"></div>
-                    </div>
-                    <div className="mt-3 h-3 w-24 rounded-full bg-black/40 blur-sm transition duration-300 group-hover:w-20 group-hover:opacity-60 text-white"></div>
-                  </div>
+                <section className="mx-auto mt-10 max-w-2xl text-center lg:-mt-10">
                   <h1 className="mt-6 text-6xl font-black tracking-tight sm:text-7xl">
                     Flow<span className="text-fuchsia-500">.</span>
                   </h1>
@@ -174,54 +140,50 @@ export function Inicio(){
                 </div>
                 <div className="mt-8">
                   <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Tus salas</h3>
-
-                  {misSalas.length === 0 && <p className="mt-5 text-sm text-slate-500">Todavía no has creado ninguna sala.</p>}
-
-
-
-                  <div className="mt-5 grid gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
+                  {misSalas.length === 0 && <p className="mt-5 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Todavía no has creado ninguna sala.</p>}
+                  <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {misSalas.map(sala => (
-                      <Link key={sala.id} to="/crear-sala" className="flex border border-slate-200 bg-white text-slate-800 shadow-sm transition hover:bg-slate-50">
-                        <div className="flex-1 px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <h3 className="truncate text-lg font-bold">{sala.nombre}</h3>
-                            <span className="rounded-full bg-slate-100 px-2 text-xs font-bold">{sala.jugadores}</span>
-                            <span className="ml-auto rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">Admin</span>
+                      <Link key={sala.id} to="/crear-sala" className="group rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 p-[2px] shadow-lg shadow-violet-500/20 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-fuchsia-500/30">
+                        <div className="flex h-full items-center gap-4 rounded-[14px] bg-white p-4">
+                          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-3xl">{sala.emoji}</span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <h4 className="truncate text-lg font-bold text-slate-900">{sala.nombre}</h4>
+                              <span className="rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Admin</span>
+                            </div>
+                            <p className="mt-0.5 text-sm text-slate-500">{sala.juego} · toca para editar</p>
+                            <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
+                              <span className="font-semibold text-slate-700">👥 {sala.jugadores} jugadores</span>
+                              <span className="ml-auto rounded-md bg-slate-100 px-2 py-0.5 font-mono font-bold tracking-widest text-slate-600">{sala.id}</span>
+                            </div>
                           </div>
-                          <p className="mt-1 text-sm text-slate-600">{sala.emoji} {sala.juego} · toca para editar</p>
                         </div>
-                        <div className="flex w-16 items-center justify-center border-l border-dashed border-slate-300 font-mono text-sm font-bold text-slate-400">{sala.id}</div>
                       </Link>
                     ))}
                   </div>
-
-
                 </div>
                 <h3 className="mt-12 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Salas públicas</h3>
-                {publicas.length === 0 && <p className="mt-5 text-sm text-slate-500">No hay salas públicas abiertas ahora mismo.</p>}
-
-
-
-                <div className="mt-5 grid gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
+                {publicas.length === 0 && <p className="mt-5 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No hay salas públicas abiertas ahora mismo.</p>}
+                <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {publicas.map(sala => (
-                    <Link key={sala.id} to="/sala" className="flex border border-slate-200 bg-white text-slate-800 shadow-sm transition hover:bg-slate-50">
-                      <div className="flex-1 px-4 py-3">
+                    <Link key={sala.id} to="/sala" className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10">
+                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-slate-50 text-3xl transition group-hover:bg-gradient-to-br group-hover:from-violet-100 group-hover:to-fuchsia-100">{sala.emoji}</span>
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">{sala.nombre}</h3>
-                          <span className="rounded-full bg-slate-100 px-2 text-xs font-bold">{sala.jugadores}</span>
-                          {sala.privada && <span className="ml-auto" title="Sala privada">🔒</span>}
+                          <h4 className="truncate text-lg font-bold text-slate-900">{sala.nombre}</h4>
+                          {sala.privada && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">🔒 Privada</span>}
                         </div>
-                        <p className="mt-1 text-sm text-slate-600">{sala.emoji} {sala.juego}</p>
+                        <p className="mt-0.5 text-sm text-slate-500">{sala.juego}</p>
+                        <div className="mt-2 flex items-center gap-3 text-xs text-slate-500">
+                          <span className="font-semibold text-slate-700">👥 {sala.jugadores} jugadores</span>
+                          <span className="ml-auto rounded-md bg-slate-100 px-2 py-0.5 font-mono font-bold tracking-widest text-slate-600">{sala.id}</span>
+                        </div>
                       </div>
-                      <div className="flex w-16 items-center justify-center border-l border-dashed border-slate-300 font-mono text-sm font-bold text-slate-400">{sala.id}</div>
                     </Link>
                   ))}
-
-
-                  
-                  <Link to="/crear-sala" className="flex min-h-[5rem] items-center justify-center gap-3 border-2 border-dashed border-slate-300 text-slate-500 transition hover:text-violet-700">
-                    <span className="text-xl">+</span>
-                    <span className="text-sm font-semibold">Crea tu propio ticket</span>
+                  <Link to="/crear-sala" className="group flex min-h-[7.5rem] items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-xl font-bold transition group-hover:bg-gradient-to-br group-hover:from-violet-600 group-hover:to-fuchsia-600 group-hover:text-white">+</span>
+                    <span className="text-sm font-semibold">Crea tu propia sala</span>
                   </Link>
                 </div>
               </section>

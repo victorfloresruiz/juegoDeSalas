@@ -34,7 +34,7 @@ export function Recuperar(){
             return
         }
 
-        // Crea una lista nueva con la contraseña cambiada solo en ese usuario.
+   
         const actualizados = usuarios.map(u =>
             u.correo === correo ? { ...u, password: formulario.password } : u
         )
