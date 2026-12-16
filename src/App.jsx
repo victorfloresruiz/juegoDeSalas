@@ -1,5 +1,4 @@
-import { useEffect } from "react"
-import { Routes, Route, useLocation } from "react-router-dom"
+import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { Indice } from "./vistas/Indice"
 import { Login } from "./vistas/Login"
 import { Registro } from "./vistas/Registro"
@@ -20,16 +19,9 @@ import { Notificaciones } from "./vistas/Notificaciones"
 import { Ajustes } from "./vistas/Ajustes"
 import { NoEncontrada } from "./vistas/NoEncontrada"
 
-function SubirArriba(){
-    const { pathname } = useLocation()
-    useEffect(() => { window.scrollTo(0, 0) }, [pathname])
-    return null
-}
-
 export default function App(){
     return(
-        <>
-            <SubirArriba />
+        <BrowserRouter>
             <Routes>
                 <Route path="/" element={<Indice />} />
                 <Route path="/login" element={<Login />} />
@@ -51,6 +43,6 @@ export default function App(){
                 <Route path="/ajustes" element={<Ajustes />} />
                 <Route path="*" element={<NoEncontrada />} />
             </Routes>
-        </>
+        </BrowserRouter>
     )
 }
