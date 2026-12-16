@@ -1,6 +1,37 @@
+import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 
+
+const salasIniciales = [
+    { id: "FT10", nombre: "Fútbol de los jueves", jugadores: 6, emoji: "⚽", juego: "Fútbol", mia: true },
+    { id: "BSK3", nombre: "Básquet 3x3", jugadores: 3, emoji: "🏀", juego: "Básquet", mia: true },
+    { id: "A7F3", nombre: "Noche de trivia", jugadores: 5, emoji: "🧠", juego: "Trivia (Español)" },
+    { id: "K2Q9", nombre: "Torneo relámpago", jugadores: 2, emoji: "♟️", juego: "Estrategia (English)" },
+    { id: "P0LK", nombre: "Party sin fin", jugadores: 9, emoji: "🎉", juego: "Party (Español)" },
+    { id: "ZX81", nombre: "Sala de enigmas", jugadores: 3, emoji: "🧩", juego: "Enigmas (Español)" },
+    { id: "M4RS", nombre: "Conquista galáctica", jugadores: 6, emoji: "♟️", juego: "Estrategia (Français)" },
+    { id: "LUCI", nombre: "Chez Lucía", jugadores: 12, emoji: "🧠", juego: "Trivia (Español)", privada: true },
+    { id: "TJCP", nombre: "Guest1342's room", jugadores: 4, emoji: "🎉", juego: "Party (English)" },
+    { id: "VXJY", nombre: "Cerebros a tope", jugadores: 7, emoji: "🧩", juego: "Enigmas (Español)" },
+]
+
 export function Inicio(){
+
+
+    const [salas] = useState(() => JSON.parse(localStorage.getItem("salas")) ?? salasIniciales)
+
+
+    useEffect(() => {
+        localStorage.setItem("salas", JSON.stringify(salas))
+    }, [salas])
+
+
+
+    const misSalas = salas.filter(sala => sala.mia)
+    const publicas = salas.filter(sala => !sala.mia)
+
+
+
     return(
         <div id="inicio" className="relative isolate flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
             <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
@@ -143,172 +174,53 @@ export function Inicio(){
                 </div>
                 <div className="mt-8">
                   <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Tus salas</h3>
+
+                  {misSalas.length === 0 && <p className="mt-5 text-sm text-slate-500">Todavía no has creado ninguna sala.</p>}
+
+
+
                   <div className="mt-5 grid gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-                  <div className="relative rotate-[0.6deg]">
-                    <Link to="/crear-sala" className="group relative flex border border-violet-300 bg-violet-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:scale-[1.02]">
-                      <div className="flex-1 p-2">
-                        <div className="h-full rounded-md border-2 border-dashed border-violet-400/60 px-4 py-3">
+                    {misSalas.map(sala => (
+                      <Link key={sala.id} to="/crear-sala" className="flex border border-slate-200 bg-white text-slate-800 shadow-sm transition hover:bg-slate-50">
+                        <div className="flex-1 px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <h3 className="truncate text-lg font-bold">Fútbol de los jueves</h3>
-                            <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-violet-300 px-2 text-xs font-bold">6</span>
-                            <span className="ml-auto rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Admin</span>
+                            <h3 className="truncate text-lg font-bold">{sala.nombre}</h3>
+                            <span className="rounded-full bg-slate-100 px-2 text-xs font-bold">{sala.jugadores}</span>
+                            <span className="ml-auto rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">Admin</span>
                           </div>
-                          <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>⚽</span>Fútbol · toca para editar</p>
+                          <p className="mt-1 text-sm text-slate-600">{sala.emoji} {sala.juego} · toca para editar</p>
                         </div>
-                      </div>
-                      <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-violet-400/60 bg-violet-300/60">
-                        <span className="rotate-180 font-mono text-lg font-black tracking-widest text-violet-900/40 [writing-mode:vertical-rl]">FT10</span>
-                      </div>
-                      <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-violet-300 bg-slate-50"></span>
-                    </Link>
-                    <a className="absolute -left-3 -top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-rose-500 text-sm font-bold text-white shadow-lg ring-4 ring-white transition hover:scale-110 hover:bg-rose-400" aria-label="Eliminar sala">✕</a>
+                        <div className="flex w-16 items-center justify-center border-l border-dashed border-slate-300 font-mono text-sm font-bold text-slate-400">{sala.id}</div>
+                      </Link>
+                    ))}
                   </div>
-                  <div className="relative -rotate-[0.6deg]">
-                    <Link to="/crear-sala" className="group relative flex border border-amber-300 bg-amber-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:scale-[1.02]">
-                      <div className="flex-1 p-2">
-                        <div className="h-full rounded-md border-2 border-dashed border-amber-400/60 px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <h3 className="truncate text-lg font-bold">Básquet 3x3</h3>
-                            <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-amber-300 px-2 text-xs font-bold">3</span>
-                            <span className="ml-auto rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Admin</span>
-                          </div>
-                          <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>🏀</span>Básquet · toca para editar</p>
-                        </div>
-                      </div>
-                      <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-amber-400/60 bg-amber-300/60">
-                        <span className="rotate-180 font-mono text-lg font-black tracking-widest text-amber-900/40 [writing-mode:vertical-rl]">BSK3</span>
-                      </div>
-                      <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-amber-300 bg-slate-50"></span>
-                    </Link>
-                    <a className="absolute -left-3 -top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-rose-500 text-sm font-bold text-white shadow-lg ring-4 ring-white transition hover:scale-110 hover:bg-rose-400" aria-label="Eliminar sala">✕</a>
-                  </div>
-                  </div>
+
+
                 </div>
                 <h3 className="mt-12 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Salas públicas</h3>
+                {publicas.length === 0 && <p className="mt-5 text-sm text-slate-500">No hay salas públicas abiertas ahora mismo.</p>}
+
+
+
                 <div className="mt-5 grid gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
-                  <Link to="/sala" className="group relative flex -rotate-1 border border-fuchsia-300 bg-fuchsia-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-fuchsia-400/60 px-4 py-3">
+                  {publicas.map(sala => (
+                    <Link key={sala.id} to="/sala" className="flex border border-slate-200 bg-white text-slate-800 shadow-sm transition hover:bg-slate-50">
+                      <div className="flex-1 px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Noche de trivia</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-fuchsia-300 px-2 text-xs font-bold">5</span>
+                          <h3 className="truncate text-lg font-bold">{sala.nombre}</h3>
+                          <span className="rounded-full bg-slate-100 px-2 text-xs font-bold">{sala.jugadores}</span>
+                          {sala.privada && <span className="ml-auto" title="Sala privada">🔒</span>}
                         </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>🧠</span>Trivia (Español)</p>
+                        <p className="mt-1 text-sm text-slate-600">{sala.emoji} {sala.juego}</p>
                       </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-fuchsia-400/60 bg-fuchsia-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-fuchsia-900/40 [writing-mode:vertical-rl]">A7F3</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-fuchsia-300 bg-slate-50"></span>
-                  </Link>
-                  <Link to="/sala" className="group relative flex rotate-1 border border-orange-300 bg-orange-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-orange-400/60 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Torneo relámpago</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-orange-300 px-2 text-xs font-bold">2</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>♟️</span>Estrategia (English)</p>
-                      </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-orange-400/60 bg-orange-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-orange-900/40 [writing-mode:vertical-rl]">K2Q9</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-orange-300 bg-slate-50"></span>
-                  </Link>
-                  <Link to="/sala" className="group relative flex -rotate-[0.6deg] border border-sky-300 bg-sky-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-sky-400/60 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Party sin fin</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-sky-300 px-2 text-xs font-bold">9</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>🎉</span>Party (Español)</p>
-                      </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-sky-400/60 bg-sky-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-sky-900/40 [writing-mode:vertical-rl]">P0LK</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-sky-300 bg-slate-50"></span>
-                  </Link>
-                  <Link to="/sala" className="group relative flex rotate-[0.8deg] border border-emerald-300 bg-emerald-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-emerald-400/60 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Sala de enigmas</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-emerald-300 px-2 text-xs font-bold">3</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>🧩</span>Enigmas (Español)</p>
-                      </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-emerald-400/60 bg-emerald-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-emerald-900/40 [writing-mode:vertical-rl]">ZX81</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-emerald-300 bg-slate-50"></span>
-                  </Link>
-                  <Link to="/sala" className="group relative flex -rotate-[0.8deg] border border-orange-300 bg-orange-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-orange-400/60 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Conquista galáctica</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-orange-300 px-2 text-xs font-bold">6</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>♟️</span>Estrategia (Français)</p>
-                      </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-orange-400/60 bg-orange-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-orange-900/40 [writing-mode:vertical-rl]">M4RS</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-orange-300 bg-slate-50"></span>
-                  </Link>
-                  <a className="group relative flex rotate-[0.5deg] border border-fuchsia-300 bg-fuchsia-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-fuchsia-400/60 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Chez Lucía</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-fuchsia-300 px-2 text-xs font-bold">12</span>
-                          <span className="ml-auto text-base" title="Sala privada">🔒</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>🧠</span>Trivia (Español)</p>
-                      </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-fuchsia-400/60 bg-fuchsia-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-fuchsia-900/40 [writing-mode:vertical-rl]">LUCI</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-fuchsia-300 bg-slate-50"></span>
-                  </a>
-                  <Link to="/sala" className="group relative flex rotate-1 border border-sky-300 bg-sky-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-sky-400/60 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Guest1342's room</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-sky-300 px-2 text-xs font-bold">4</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>🎉</span>Party (English)</p>
-                      </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-sky-400/60 bg-sky-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-sky-900/40 [writing-mode:vertical-rl]">TJCP</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-sky-300 bg-slate-50"></span>
-                  </Link>
-                  <Link to="/sala" className="group relative flex -rotate-1 border border-emerald-300 bg-emerald-200 text-slate-800 shadow-lg shadow-slate-900/10 transition duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]">
-                    <div className="flex-1 p-2">
-                      <div className="h-full rounded-md border-2 border-dashed border-emerald-400/60 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-lg font-bold">Cerebros a tope</h3>
-                          <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-emerald-300 px-2 text-xs font-bold">7</span>
-                        </div>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-700"><span>🧩</span>Enigmas (Español)</p>
-                      </div>
-                    </div>
-                    <div className="relative flex w-14 shrink-0 items-center justify-center border-l-2 border-dashed border-emerald-400/60 bg-emerald-300/60">
-                      <span className="rotate-180 font-mono text-lg font-black tracking-widest text-emerald-900/40 [writing-mode:vertical-rl]">VXJY</span>
-                    </div>
-                    <span className="absolute -right-px top-1/2 h-9 w-[1.125rem] -translate-y-1/2 rounded-l-full border border-r-0 border-emerald-300 bg-slate-50"></span>
-                  </Link>
-                  <Link to="/crear-sala" className="relative flex min-h-[6.5rem] items-center justify-center gap-3 rounded-md border-2 border-dashed border-slate-300 text-slate-500 transition hover:border-violet-300 hover:text-violet-700">
-                    <span className="grid h-9 w-9 place-items-center rounded-full border border-current text-xl">+</span>
+                      <div className="flex w-16 items-center justify-center border-l border-dashed border-slate-300 font-mono text-sm font-bold text-slate-400">{sala.id}</div>
+                    </Link>
+                  ))}
+
+
+                  
+                  <Link to="/crear-sala" className="flex min-h-[5rem] items-center justify-center gap-3 border-2 border-dashed border-slate-300 text-slate-500 transition hover:text-violet-700">
+                    <span className="text-xl">+</span>
                     <span className="text-sm font-semibold">Crea tu propio ticket</span>
                   </Link>
                 </div>

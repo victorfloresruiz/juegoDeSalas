@@ -1,6 +1,48 @@
-import { Link } from "react-router-dom"
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 
 export function Recuperar(){
+    const navigate = useNavigate()
+    const [formulario, setFormulario] = useState({ correo: "", password: "", password2: "" })
+    const [error, setError] = useState("")
+
+
+    function canviar(e){
+        const { name, value } = e.target
+        setFormulario(anterior => ({ ...anterior, [name]: value }))
+    }
+
+
+    function enviar(e){
+        e.preventDefault()
+        const correo = formulario.correo.trim()
+
+        if (!correo || !formulario.password){
+            setError("Rellena todos los campos.")
+            return
+        }
+
+        if (formulario.password !== formulario.password2){
+            setError("Las contraseñas no coinciden.")
+            return
+        }
+
+        const usuarios = JSON.parse(localStorage.getItem("usuarios")) ?? []
+
+        if (!usuarios.some(u => u.correo === correo)){
+            setError("No hay ninguna cuenta con ese correo.")
+            return
+        }
+
+        // Crea una lista nueva con la contraseña cambiada solo en ese usuario.
+        const actualizados = usuarios.map(u =>
+            u.correo === correo ? { ...u, password: formulario.password } : u
+        )
+        localStorage.setItem("usuarios", JSON.stringify(actualizados))
+
+        navigate("/login")
+    }
+
     return(
         <div id="recuperar" className="relative isolate flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -22,15 +64,30 @@ export function Recuperar(){
                       <span className="absolute left-1/2 top-[1.5rem] h-1 w-2.5 -translate-x-1/2 rounded-b-full bg-slate-900"></span>
                     </span><span className="text-xl font-black tracking-tight">Flow<span className="text-fuchsia-500">.</span></span></Link>
                   <h1 className="mt-8 text-3xl font-black tracking-tight">Recupera tu contraseña</h1>
-                  <p className="mt-2 text-sm text-slate-500">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>
-                  <form className="mt-8 space-y-5">
+                  <p className="mt-2 text-sm text-slate-500">Escribe tu correo y elige una contraseña nueva.</p>
+                  <form onSubmit={enviar} noValidate className="mt-8 space-y-5">
                   <div>
                     <div className="mb-1.5 flex items-center justify-between">
                       <label htmlFor="rec-correo" className="block text-sm font-medium text-slate-700">Correo electrónico</label>
                     </div>
-                    <input id="rec-correo" type="email" placeholder="tu@correo.com" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
+                    <input id="rec-correo" name="correo" value={formulario.correo} onChange={canviar} type="email" placeholder="tu@correo.com" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
                   </div>
-                    <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-3.5 text-sm font-bold shadow-lg shadow-violet-600/30 transition hover:from-violet-500 hover:to-fuchsia-500 text-white">Enviar enlace</button>
+                    <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <label htmlFor="rec-pass" className="block text-sm font-medium text-slate-700">Nueva contraseña</label>
+                    </div>
+                    <input id="rec-pass" name="password" value={formulario.password} onChange={canviar} type="password" placeholder="••••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
+                  </div>
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <label htmlFor="rec-pass2" className="block text-sm font-medium text-slate-700">Repetir</label>
+                    </div>
+                    <input id="rec-pass2" name="password2" value={formulario.password2} onChange={canviar} type="password" placeholder="••••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100" />
+                  </div>
+                    </div>
+                    {error && <p role="alert" className="text-sm font-medium text-rose-600">{error}</p>}
+                    <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-3.5 text-sm font-bold shadow-lg shadow-violet-600/30 transition hover:from-violet-500 hover:to-fuchsia-500 text-white">Cambiar contraseña</button>
                   </form>
                   <p className="mt-8 text-center text-sm text-slate-500"><Link to="/login" className="font-semibold text-violet-600 hover:underline">← Volver a iniciar sesión</Link></p>
                 </div>
